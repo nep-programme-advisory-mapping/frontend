@@ -11,6 +11,7 @@ import EntryActivitiesList from '@/components/entry_detail/EntryActivitiesList.v
 import EntryGovernmentAgreements from '@/components/entry_detail/EntryGovernmentAgreements.vue'
 import EntryGeographicCoverage from '@/components/entry_detail/EntryGeographicCoverage.vue'
 import EntryKeywords from '@/components/entry_detail/EntryKeywords.vue'
+import EntryCollaborations from '@/components/entry_detail/EntryCollaborations.vue'
 import EntryCoordinationNote from '@/components/entry_detail/EntryCoordinationNote.vue'
 import RelatedEntriesList from '@/components/entry_detail/RelatedEntriesList.vue'
 import { ADVISORY_NOTE_STATUS } from '@/constants/advisoryStatus'
@@ -74,6 +75,7 @@ function handleBack() {
         <div class="lg:col-span-5 space-y-6">
           <EntryGeographicCoverage :locations="entry.locations" :other-countries="entry.otherCountries" />
           <EntryKeywords :keywords="entry.keywords" />
+          <EntryCollaborations :collaborations="entry.collaborations" />
           <EntryCoordinationNote
             v-if="auth.isCoordinatorOrAdmin || auth.userRole === 'member_org'"
             :has-overlaps="relatedEntries.length > 0"

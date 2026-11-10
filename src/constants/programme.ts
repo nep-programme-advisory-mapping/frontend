@@ -8,3 +8,9 @@ export const BUDGET_BANDS = [
 
 export type BudgetBand = (typeof BUDGET_BANDS)[number]
 
+// Hidden at the client's request; they may reintroduce AI-assisted completion
+// later. Set to true to show the form panel and dashboard tip again.
+export const AI_AUTOFILL_ENABLED: boolean = false
+
+export const MAX_COLLABORATIONS = 5
+

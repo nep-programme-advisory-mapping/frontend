@@ -11,6 +11,7 @@ import { useProgrammeActivitiesStore } from './programmeActivities'
 import { useProgrammeGeographyStore } from './programmeGeography'
 import { useProgrammeAgreementsStore } from './programmeAgreements'
 import { useProgrammeKeywordsStore } from './programmeKeywords'
+import { useProgrammeCollaborationsStore } from './programmeCollaborations'
 import { useProgrammeSaveStore, ensureTaxonomyMaps, dbIdToCodeMap, taxonomyMap } from './programmeSave'
 
 export const useProgrammeFormStore = defineStore('programmeForm', () => {
@@ -22,6 +23,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
   const geographyStore = useProgrammeGeographyStore()
   const agreementsStore = useProgrammeAgreementsStore()
   const keywordsStore = useProgrammeKeywordsStore()
+  const collaborationsStore = useProgrammeCollaborationsStore()
   const saveStore = useProgrammeSaveStore()
 
   const { section1Data, section1Valid } = storeToRefs(identityStore)
@@ -29,6 +31,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
   const { section3Data } = storeToRefs(geographyStore)
   const { section4Data } = storeToRefs(agreementsStore)
   const { keywordsData, keywordsError } = storeToRefs(keywordsStore)
+  const { collaborationsData } = storeToRefs(collaborationsStore)
   const { isSaving, saveStatus, errors, submissionResult } = storeToRefs(saveStore)
 
   // --- Step state ---
@@ -44,6 +47,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
     { number: 3, title: 'Geographic coverage', subtitle: 'Provinces & districts', shortTitle: 'Geographic' },
     { number: 4, title: 'Government agreements', subtitle: 'Counterparts & status', shortTitle: 'Agreements' },
     { number: 5, title: 'Keywords', subtitle: 'Up to 5 tags', shortTitle: 'Keywords' },
+    { number: 6, title: 'Current collaborations', subtitle: 'Up to 5 organisations', shortTitle: 'Collaborations' },
   ]
 
   // --- Form refs ---
@@ -60,11 +64,12 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
     if ((section3Data.value?.provinceIds || []).length > 0 || !!section3Data.value?.otherCountries) completed.add(3)
     if ((section4Data.value || []).length > 0) completed.add(4)
     if (keywordsData.value.length > 0) completed.add(5)
+    if (collaborationsData.value.length > 0) completed.add(6)
     return completed
   })
 
   const pageTitle = computed(() => section1Data.value?.name?.trim() || 'New programme entry')
-  const progressPercent = computed(() => (currentStep.value / 5) * 100)
+  const progressPercent = computed(() => (currentStep.value / steps.length) * 100)
   const saveLabel = computed(() => {
     if (isSaving.value) return 'Saving…'
     if (saveStatus.value === 'saved') return 'Saved'
@@ -73,7 +78,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
   const currentStepTitle = computed(() => steps[currentStep.value - 1]?.title || '')
   const stepperProgressPercent = computed(() => ((currentStep.value - 1) / (steps.length - 1)) * 100)
   const stepWidthPercent = computed(() => 100 / steps.length)
-  const isFinalStep = computed(() => currentStep.value === 5)
+  const isFinalStep = computed(() => currentStep.value === steps.length)
 
   const isSection2Complete = computed(() =>
     (section2Data.value?.selected || []).length > 0 || activitiesStore.selected?.length > 0
@@ -91,6 +96,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
     if (currentStep.value === 2) return 'Continue: Geographic coverage'
     if (currentStep.value === 3) return 'Continue: Government agreements'
     if (currentStep.value === 4) return 'Continue: Keywords'
+    if (currentStep.value === 5) return 'Continue: Current collaborations'
     if (isStaff) return 'Save draft for organisation'
     return hasCompletedAllRequired.value ? 'Finish & save' : 'Save draft & exit'
   })
@@ -105,6 +111,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
   const currentSectionProgress = computed(() => {
     if (currentStep.value === 1) return { current: section1Progress.value, total: 9 }
     if (currentStep.value === 5) return { current: keywordsData.value.length, total: 5 }
+    if (currentStep.value === 6) return { current: collaborationsData.value.length, total: 5 }
     return { current: 0, total: 0 }
   })
 
@@ -132,6 +139,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
     geographyStore.reset()
     agreementsStore.reset()
     keywordsStore.reset()
+    collaborationsStore.reset()
     currentStep.value = 1
     _cachedOrgId.value = null
     saveStore.clearSubmissionResult()
@@ -287,6 +295,8 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
     if (entry.keywords?.length) {
       keywordsStore.initKeywords(entry.keywords.map((k: any) => k.keyword).filter(Boolean))
     }
+
+    collaborationsStore.initCollaborations((entry.collaborations || []).map((c: any) => c.organisation_name).filter(Boolean))
   }
 
   function _restoreSessionDraft() {
@@ -301,6 +311,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
       geographyStore.initFromPayload(draft.section3Data || { provinceIds: [], districts: {}, communes: {}, villages: {}, otherCountries: '' })
       section4Data.value = draft.section4Data || []
       keywordsStore.initKeywords(draft.keywordsData || [])
+      collaborationsStore.initCollaborations(draft.collaborationsData || [])
       toast.success('Resumed from saved draft.')
     } catch {
       // malformed draft — ignore
@@ -352,7 +363,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
       const valid = identityFormRef.value ? identityFormRef.value.validate() : identityStore.validate()
       if (!valid) { currentStep.value = 1; scrollToTop(); return false }
     }
-    if (stepNumber === 5 && currentStep.value === 4) {
+    if (stepNumber > 4 && currentStep.value === 4) {
       const valid = agreementsFormRef.value ? agreementsFormRef.value.validate() : agreementsStore.validate()
       if (!valid) { scrollToTop(); return false }
     }
@@ -371,8 +382,9 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
       section3Data: section3Data.value,
       section4Data: section4Data.value,
       keywordsData: keywordsData.value,
+      collaborationsData: collaborationsData.value,
     }))
-    if (currentStep.value < 5) currentStep.value++
+    if (currentStep.value < steps.length) currentStep.value++
   }
 
   // --- Save ---
@@ -421,6 +433,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
       section2Data: section2Data.value,
       section3Data: section3Data.value,
       section4Data: section4Data.value,
+      collaborationsData: collaborationsData.value,
     }))
     toast.success('Progress saved to session.')
     router.push('/dashboard')
@@ -489,7 +502,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
   function startAutosaveWatch() {
     stopAutosaveWatch()
     stopAutosaveDeepWatch = watch(
-      [section1Data, section2Data, section3Data, section4Data, keywordsData],
+      [section1Data, section2Data, section3Data, section4Data, keywordsData, collaborationsData],
       () => { if (!isInitializing.value) markAutosaveDirty() },
       { deep: true },
     )

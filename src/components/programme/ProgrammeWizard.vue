@@ -5,6 +5,7 @@ import ProgrammeIdentityForm from './ProgrammeIdentityForm.vue'
 import ActivitiesForm from './ActivitiesForm.vue'
 import AgreementsForm from './AgreementsForm.vue'
 import ProgrammeKeywordsView from './ProgrammeKeywordsView.vue'
+import ProgrammeCollaborationsForm from './ProgrammeCollaborationsForm.vue'
 import ProgrammeGeographic from './ProgrammeGeographic.vue'
 import ProgrammeFormHeader from './ProgrammeFormHeader.vue'
 import ProgrammeStepperMobile from './ProgrammeStepperMobile.vue'
@@ -125,6 +126,9 @@ watch(
           <span>{{ store.keywordsError }}</span>
         </div>
       </div>
+
+      <!-- Step 6: Current Collaborations -->
+      <ProgrammeCollaborationsForm v-else-if="store.currentStep === 6" />
 
       <!-- Bottom Navigation -->
       <ProgrammeFormFooter @go-back="store.goBack" @continue="store.continueToNext" />

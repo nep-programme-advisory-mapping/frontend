@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { BUDGET_BANDS } from '@/constants/programme'
+import { AI_AUTOFILL_ENABLED, BUDGET_BANDS } from '@/constants/programme'
 import { useProgrammeIdentityStore } from '@/stores/programmeIdentity'
 import { useAiAutofillStore } from '@/stores/aiAutofill'
 import { useAuthStore } from '@/stores/auth'
@@ -147,7 +147,7 @@ function preventNegativeKey(e: KeyboardEvent) {
   <div class="space-y-4">
 
     <!-- AI-assisted completion panel (admin & coordinator only) -->
-    <div v-if="authStore.isCoordinatorOrAdmin" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+    <div v-if="AI_AUTOFILL_ENABLED && authStore.isCoordinatorOrAdmin" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
       <div class="flex items-center gap-2 mb-1">
         <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />

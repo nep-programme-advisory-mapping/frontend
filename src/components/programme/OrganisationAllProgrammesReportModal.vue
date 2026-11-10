@@ -426,6 +426,22 @@ function getProvincesList(entry: any) {
                   </div>
                 </div>
 
+                <!-- Section 6: Current Collaborations -->
+                <div v-if="e.collaborations && e.collaborations.length" class="space-y-2">
+                  <h4 class="text-xs font-bold text-[#0F5A4D] uppercase tracking-wider border-b border-slate-200 pb-1">
+                    6. Current Collaborations
+                  </h4>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    <span
+                      v-for="(organisation, cIdx) in e.collaborations"
+                      :key="cIdx"
+                      class="px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200 rounded-md text-[11px] font-medium"
+                    >
+                      {{ organisation }}
+                    </span>
+                  </div>
+                </div>
+
                 <!-- Footer -->
                 <div class="border-t border-slate-200 pt-3 text-center text-xs font-medium text-slate-500">
                   Confidential — NGO Education Partnership (NEP) System • Self-Service Programme Report Page {{ idx + 2 }}

@@ -80,6 +80,7 @@ export function mapDetailEntry(e: any): any {
       status: g.status || '',
     })),
     keywords: (e.keywords || []).map((k: any) => k.keyword ?? k),
+    collaborations: (e.collaborations || []).map((c: any) => c.organisation_name ?? c),
     otherCountries: e.other_countries || e.otherCountries || '',
     lastUpdated: e.last_updated_at || e.updated_at || '',
     isDraft: !Number(e.is_submitted),

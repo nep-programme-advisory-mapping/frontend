@@ -32,6 +32,7 @@ export interface EntryDetail {
   activities: DetailActivity[]
   governmentAgreements: DetailGovernmentAgreement[]
   keywords: string[]
+  collaborations: string[]
   otherCountries: string
   lastUpdated: string
   isDraft: boolean

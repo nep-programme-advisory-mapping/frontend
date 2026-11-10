@@ -94,6 +94,9 @@ export const memberApi = {
   saveKeywords(id: number | string, keywords: string[]) {
     return api.put(`/programme-entries/${id}/keywords`, { keywords });
   },
+  saveCollaborations(id: number | string, collaborations: string[]) {
+    return api.put(`/programme-entries/${id}/collaborations`, { collaborations });
+  },
   getTaxonomyCategories() {
     return taxonomyApi.list();
   },

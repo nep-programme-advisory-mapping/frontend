@@ -14,6 +14,7 @@ import { useProgrammeActivitiesStore } from './programmeActivities'
 import { useProgrammeGeographyStore } from './programmeGeography'
 import { useProgrammeAgreementsStore } from './programmeAgreements'
 import { useProgrammeKeywordsStore } from './programmeKeywords'
+import { useProgrammeCollaborationsStore } from './programmeCollaborations'
 
 // --- Shared taxonomy maps (module-level, not reactive — pure lookup tables) ---
 export const dbIdToCodeMap = ref<Record<number, string>>({})
@@ -281,6 +282,7 @@ export const useProgrammeSaveStore = defineStore('programmeSave', () => {
     const geographyStore = useProgrammeGeographyStore()
     const agreementsStore = useProgrammeAgreementsStore()
     const keywordsStore = useProgrammeKeywordsStore()
+    const collaborationsStore = useProgrammeCollaborationsStore()
     const { section1Data } = storeToRefs(identityStore)
     const { section2Data } = storeToRefs(activitiesStore)
     const { section3Data } = storeToRefs(geographyStore)
@@ -326,6 +328,8 @@ export const useProgrammeSaveStore = defineStore('programmeSave', () => {
         keywordsData.value.length > 0
           ? memberApi.saveKeywords(savedId, keywordsData.value.map((k: any) => String(k).trim()).filter(Boolean))
           : Promise.resolve(null),
+        // Always sent, even when empty, so clearing every field removes them.
+        memberApi.saveCollaborations(savedId, collaborationsStore.collaborationsData),
       ])
 
       section4Data.value = agreementsResponse.data.data || []

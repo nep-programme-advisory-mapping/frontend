@@ -333,6 +333,22 @@ function formatLocations(entry: any) {
                 </div>
               </div>
 
+              <!-- Section 6: Current Collaborations -->
+              <div v-if="displayEntry.collaborations && displayEntry.collaborations.length" class="space-y-2">
+                <h4 class="text-xs font-bold text-[#0F5A4D] uppercase tracking-wider border-b border-slate-200 pb-1">
+                  6. Current Collaborations
+                </h4>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <span
+                    v-for="(organisation, idx) in displayEntry.collaborations"
+                    :key="idx"
+                    class="px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200 rounded-md text-[11px] font-medium"
+                  >
+                    {{ organisation }}
+                  </span>
+                </div>
+              </div>
+
               <!-- Footer -->
               <div class="border-t border-slate-200 pt-4 text-center text-[10px] text-slate-400">
                 Confidential — NGO Education Partnership (NEP) System • Self-Service Programme Report

@@ -18,7 +18,7 @@ const store = useProgrammeFormStore()
           Please complete Step 1 (Programme identity) to unlock and jump to other steps.
         </span>
         <span v-else>
-          Step 1 complete — you can save drafts or jump to other steps. Complete steps 1, 2, 3, and 5 to submit. Step 4 (Agreements) is optional.
+          Step 1 complete — you can save drafts or jump to other steps. Complete steps 1, 2, 3, and 5 to submit. Step 4 (Agreements) and step 6 (Collaborations) are optional.
         </span>
       </p>
     </div>
