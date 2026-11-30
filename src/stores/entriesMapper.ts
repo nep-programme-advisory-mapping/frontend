@@ -5,6 +5,8 @@ export function mapEntry(e: any): ProgrammeIdentity {
   return {
     id: e.id,
     name: e.programme_name || '',
+    organisationId: e.organisation_id ?? e.organisation?.id ?? null,
+    organisationName: e.organisation_name || e.organisation?.name || '',
     startYear: e.start_year || null,
     endYear: e.end_year || null,
     isOngoing: !!e.ongoing,

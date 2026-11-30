@@ -22,4 +22,6 @@ export interface ProgrammeIdentity {
   provinces?: string[]
   lastUpdated?: string
   isDraft?: boolean
+  organisationId?: number | null
+  organisationName?: string
 }
