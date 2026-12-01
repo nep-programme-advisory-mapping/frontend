@@ -2,6 +2,7 @@ import { defineStore, storeToRefs } from 'pinia'
 import { ref } from 'vue'
 import router from '@/router'
 import { memberApi } from '@/api/member.api'
+import { invalidateTaxonomyCache } from '@/api/taxonomy.api'
 import { useToast } from '@/utils/toast'
 import { BUDGET_BANDS } from '@/constants/programme'
 import { useCategoriesStore } from './categories'
@@ -40,6 +41,26 @@ export async function ensureTaxonomyMaps() {
       })
     })
   })
+}
+
+// Drop every cached copy of the taxonomy and rebuild the code → id maps from
+// the server. Used when the backend rejects activity ids as unknown, which
+// happens when the browser cached the taxonomy before the DB was re-seeded.
+async function refreshTaxonomyMaps() {
+  invalidateTaxonomyCache()
+  const catsStore = useCategoriesStore()
+  const taxStore = useTaxonomyStore()
+  catsStore.categories = []
+  await Promise.all([taxStore.fetchTaxonomy({ force: true }), catsStore.loadCategories()])
+  taxonomyMap.value = {}
+  dbIdToCodeMap.value = {}
+  await ensureTaxonomyMaps()
+}
+
+function isStaleActivityIdError(err: any): boolean {
+  if (err?.response?.status !== 422) return false
+  const keys = Object.keys(err.response.data?.errors || {})
+  return keys.some(k => /^activities\.\d+\.activity_item_id$/.test(k))
 }
 
 // Same reasoning as programmeForm.ts's scrollToTop(): a blocked save sets
@@ -275,7 +296,7 @@ export const useProgrammeSaveStore = defineStore('programmeSave', () => {
 
     const authStore = useAuthStore() as any
     const isStaff = ['nep_admin', 'nep_coordinator'].includes(authStore.userRole || '')
-    const shouldSubmit = isSubmit && !isStaff
+    const shouldSubmit = isSubmit
 
     const identityStore = useProgrammeIdentityStore()
     const activitiesStore = useProgrammeActivitiesStore()
@@ -301,8 +322,11 @@ export const useProgrammeSaveStore = defineStore('programmeSave', () => {
         return false
       }
 
-      const payload = buildIdentityPayload(section1Data.value, shouldSubmit)
-      const response = isEditMode
+      // Save Section 1 as a draft first. Publishing is sent last (below),
+      // after activities/geography/keywords are saved — the backend checks
+      // those already exist when is_submitted=true arrives.
+      const payload = buildIdentityPayload(section1Data.value, false)
+      let response = isEditMode
         ? await memberApi.updateProgrammeEntry(section1Data.value.id!, payload)
         : await memberApi.createProgrammeEntry(payload, orgId ?? undefined)
 
@@ -324,7 +348,14 @@ export const useProgrammeSaveStore = defineStore('programmeSave', () => {
       const [agreementsResponse, geographyResponse, activitiesResponse] = await Promise.all([
         memberApi.saveGovernmentAgreements(savedId, mappedAgreements),
         memberApi.saveGeography(savedId, buildGeographyPayload(section3Data.value)),
-        memberApi.saveActivities(savedId, buildActivitiesPayload(section2Data.value, activitiesStore, section2Data.value)),
+        memberApi.saveActivities(savedId, buildActivitiesPayload(section2Data.value, activitiesStore, section2Data.value))
+          .catch(async (err: any) => {
+            // Stale cached taxonomy ids: refresh from the server (activities
+            // are kept by code, which never changes) and retry once.
+            if (!isStaleActivityIdError(err)) throw err
+            await refreshTaxonomyMaps()
+            return memberApi.saveActivities(savedId, buildActivitiesPayload(section2Data.value, activitiesStore, section2Data.value))
+          }),
         keywordsData.value.length > 0
           ? memberApi.saveKeywords(savedId, keywordsData.value.map((k: any) => String(k).trim()).filter(Boolean))
           : Promise.resolve(null),
@@ -340,6 +371,11 @@ export const useProgrammeSaveStore = defineStore('programmeSave', () => {
         const updated = { ...section2Data.value, inclusions, educationLevels: levels, otherText }
         section2Data.value = updated
         activitiesStore.initFromPayload(updated)
+      }
+
+      // Publish last, now that every section is saved on the entry.
+      if (shouldSubmit) {
+        response = await memberApi.updateProgrammeEntry(savedId, buildIdentityPayload(section1Data.value, true))
       }
 
       const successMsg = response.data.message || 'Saved successfully!'

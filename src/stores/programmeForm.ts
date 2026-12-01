@@ -79,6 +79,9 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
   const stepperProgressPercent = computed(() => ((currentStep.value - 1) / (steps.length - 1)) * 100)
   const stepWidthPercent = computed(() => 100 / steps.length)
   const isFinalStep = computed(() => currentStep.value === steps.length)
+  const isStaffUser = computed(() =>
+    ['nep_admin', 'nep_coordinator'].includes((useAuthStore() as any).userRole || '')
+  )
 
   const isSection2Complete = computed(() =>
     (section2Data.value?.selected || []).length > 0 || activitiesStore.selected?.length > 0
@@ -266,7 +269,13 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
         otherTextMap[code] = a.other_text || a.otherText
       }
     })
-    const s2 = { selected: selectedCodes, primary: primaryCodes, aiText: '', inclusions: inclusionsMap, educationLevels: educationLevelsMap, otherText: otherTextMap }
+    // Every saved activity already has a role (is_primary true = Core,
+    // false = Supporting) — restore it so the user isn't asked to pick again.
+    const activityRoles: Record<string, 'core' | 'supporting'> = {}
+    selectedCodes.forEach(code => {
+      activityRoles[code] = primaryCodes.includes(code) ? 'core' : 'supporting'
+    })
+    const s2 = { selected: selectedCodes, primary: primaryCodes, activityRoles, aiText: '', inclusions: inclusionsMap, educationLevels: educationLevelsMap, otherText: otherTextMap }
     section2Data.value = s2
     activitiesStore.initFromPayload(s2)
 
@@ -394,9 +403,8 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
 
   async function saveAndExit(isSubmit = false, loadingAlreadySet = false): Promise<boolean> {
     syncRefsToStore()
-    const isStaff = ['nep_admin', 'nep_coordinator'].includes((useAuthStore() as any).userRole || '')
 
-    if (isSubmit && !isStaff) {
+    if (isSubmit) {
       const missing = [1, 2, 3, 5].filter(s => !completedSteps.value.has(s))
       if (missing.length > 0) {
         toast.error("Please complete steps 1, 2, 3, and 5 to submit. If you're not ready, you can save your draft and exit by clicking 'Save & exit' in the top right corner.")
@@ -420,10 +428,17 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
 
   async function continueToNext() {
     if (isFinalStep.value) {
-      await saveAndExit(hasCompletedAllRequired.value)
+      // Staff: this is the "Save draft for organisation" button — always a
+      // draft. Staff publish via finishAndSubmit() ("Finish & save").
+      await saveAndExit(isStaffUser.value ? false : hasCompletedAllRequired.value)
     } else {
       await advanceStep()
     }
+  }
+
+  // "Finish & save" for NEP Admin / Coordinator: validate required steps and submit.
+  async function finishAndSubmit() {
+    await saveAndExit(true)
   }
 
   function saveDraftAndExit() {
@@ -531,7 +546,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
     steps, identityFormRef, activitiesFormRef, geographicFormRef, agreementsFormRef,
     // computed
     pageTitle, progressPercent, saveLabel, currentStepTitle,
-    stepperProgressPercent, stepWidthPercent, isFinalStep,
+    stepperProgressPercent, stepWidthPercent, isFinalStep, isStaffUser,
     nextStepLabel, backStepLabel, continueButtonText,
     currentSectionProgress, hasCompletedAllRequired, completedSteps,
     // auto-save
@@ -539,7 +554,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
     // actions
     initializeForm, resetAll,
     saveEntry, saveAndExit, saveDraftAndExit,
-    goBack, goToStep, advanceStep, continueToNext,
+    goBack, goToStep, advanceStep, continueToNext, finishAndSubmit,
     clearError: saveStore.clearError,
     clearSubmissionResult: saveStore.clearSubmissionResult,
     onSaveRouteUpdate: saveStore.onSaveRouteUpdate,
