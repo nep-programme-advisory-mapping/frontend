@@ -33,6 +33,9 @@ export const memberApi = {
   updateProgrammeEntry(id: number | string, data: ProgrammeIdentity) {
     return api.put(`/programme-entries/${id}`, data);
   },
+  deleteProgrammeEntry(id: number | string) {
+    return api.delete(`/programme-entries/${id}`);
+  },
   getProgrammeEntry(id: number | string) {
     return api.get(`/programme-entries/${id}`);
   },
@@ -103,7 +106,7 @@ export const memberApi = {
   getMyOrganisation() {
     return api.get('/organisations/me');
   },
-  updateMyOrganisation(payload: { contact_name?: string; email?: string }) {
+  updateMyOrganisation(payload: { contact_name?: string; email?: string; website?: string | null; short_description?: string | null }) {
     return api.patch('/organisations/me', payload);
   },
   getDraftProgrammeEntry(id: number | string) {

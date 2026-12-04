@@ -3,6 +3,7 @@ import { ref, watch, computed } from 'vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BaseIcon from '@/components/common/BaseIcon.vue'
 import type { Organisation, OrganisationForm } from '@/types/organisations'
+import { isValidWebsite, WEBSITE_ERROR } from '@/utils/website'
 
 const props = defineProps<{
   open: boolean
@@ -18,8 +19,11 @@ const emit = defineEmits<{
 const name = ref('')
 const contactName = ref('')
 const email = ref('')
-const memberSince = ref<number>(new Date().getFullYear())
-const clientErrors = ref<Partial<Record<'name' | 'contact_name' | 'email' | 'member_since', string>>>({})
+const website = ref('')
+const shortDescription = ref('')
+const SHORT_DESCRIPTION_MAX = 500
+const memberSince = ref<number | '' | null>(null)
+const clientErrors = ref<Partial<Record<'name' | 'contact_name' | 'email' | 'website' | 'short_description' | 'member_since', string>>>({})
 
 // Logo upload state
 const logoPreview = ref<string | null>(null)
@@ -54,7 +58,9 @@ watch(
     name.value = props.editOrg?.name ?? ''
     contactName.value = props.editOrg?.contact_name ?? ''
     email.value = props.editOrg?.email ?? ''
-    memberSince.value = props.editOrg?.member_since ?? new Date().getFullYear()
+    website.value = props.editOrg?.website ?? ''
+    shortDescription.value = props.editOrg?.short_description ?? ''
+    memberSince.value = props.editOrg?.member_since ?? null
   },
 )
 
@@ -106,6 +112,12 @@ function removeLogo() {
   }
 }
 
+// Member since is optional: an empty input means "no year", never a default year.
+function normalisedMemberSince(): number | null {
+  const v = memberSince.value
+  return v === '' || v === null || v === undefined ? null : Number(v)
+}
+
 function validate(): boolean {
   clientErrors.value = {}
   if (!name.value.trim()) clientErrors.value.name = 'Organisation name is required.'
@@ -115,7 +127,10 @@ function validate(): boolean {
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
     clientErrors.value.email = 'Enter a valid email address.'
   }
-  if (!memberSince.value || memberSince.value < 1900 || memberSince.value > new Date().getFullYear()) {
+  if (!isValidWebsite(website.value)) clientErrors.value.website = WEBSITE_ERROR
+  if (shortDescription.value.length > SHORT_DESCRIPTION_MAX) clientErrors.value.short_description = `Short description may not be longer than ${SHORT_DESCRIPTION_MAX} characters.`
+  const year = normalisedMemberSince()
+  if (year !== null && (!Number.isInteger(year) || year < 1900 || year > new Date().getFullYear())) {
     clientErrors.value.member_since = 'Enter a valid year.'
   }
   return Object.keys(clientErrors.value).length === 0
@@ -127,7 +142,9 @@ function handleSubmit() {
     name: name.value.trim(),
     contact_name: contactName.value.trim(),
     email: email.value.trim(),
-    member_since: memberSince.value,
+    website: website.value.trim(),
+    short_description: shortDescription.value.trim(),
+    member_since: normalisedMemberSince(),
     logoFile: logoFile.value,
   })
 }
@@ -216,9 +233,26 @@ function handleSubmit() {
           <p v-if="clientErrors.email" class="field-error"><BaseIcon name="alert" :size="11" />{{ clientErrors.email }}</p>
         </div>
 
+        <!-- Website -->
+        <div class="form-field">
+          <label for="org-website">Organisation Website <span class="label-optional">Optional</span></label>
+          <input id="org-website" v-model="website" type="url" placeholder="e.g. https://www.example.org" :class="{ 'has-error': clientErrors.website }" autocomplete="url" />
+          <p v-if="clientErrors.website" class="field-error"><BaseIcon name="alert" :size="11" />{{ clientErrors.website }}</p>
+        </div>
+
+        <!-- Short description -->
+        <div class="form-field">
+          <label for="org-description">Short Description <span class="label-optional">Optional</span></label>
+          <textarea id="org-description" v-model="shortDescription" rows="3" :maxlength="SHORT_DESCRIPTION_MAX" placeholder="A few sentences about what the organisation does" :class="{ 'has-error': clientErrors.short_description }"></textarea>
+          <div class="field-foot">
+            <p v-if="clientErrors.short_description" class="field-error"><BaseIcon name="alert" :size="11" />{{ clientErrors.short_description }}</p>
+            <span class="char-counter" :class="{ 'is-limit': shortDescription.length >= SHORT_DESCRIPTION_MAX }">{{ shortDescription.length }} / {{ SHORT_DESCRIPTION_MAX }}</span>
+          </div>
+        </div>
+
         <!-- Member Since -->
         <div class="form-field">
-          <label for="org-since">Member Since (Year) <span class="text-red-500">*</span></label>
+          <label for="org-since">Member Since (Year) <span class="label-optional">Optional</span></label>
           <input id="org-since" v-model.number="memberSince" type="number" placeholder="e.g. 2020" :class="{ 'has-error': clientErrors.member_since }" />
           <p v-if="clientErrors.member_since" class="field-error"><BaseIcon name="alert" :size="11" />{{ clientErrors.member_since }}</p>
         </div>
@@ -254,11 +288,15 @@ function handleSubmit() {
 
 .form-body { display: flex; flex-direction: column; gap: 16px; }
 .form-field label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-700); margin-bottom: 6px; }
-.form-field input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 13px; font-size: 13.5px; font-family: inherit; color: var(--ink-900); background: #fff; transition: all 0.15s ease; }
-.form-field input:focus { outline: none; border-color: var(--teal-600); box-shadow: 0 0 0 3px var(--teal-100); }
-.form-field input.has-error { border-color: var(--red-600); }
-.form-field input::placeholder { color: var(--ink-300); }
+.form-field input, .form-field textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 13px; font-size: 13.5px; font-family: inherit; color: var(--ink-900); background: #fff; transition: all 0.15s ease; }
+.form-field input:focus, .form-field textarea:focus { outline: none; border-color: var(--teal-600); box-shadow: 0 0 0 3px var(--teal-100); }
+.form-field input.has-error, .form-field textarea.has-error { border-color: var(--red-600); }
+.form-field input::placeholder, .form-field textarea::placeholder { color: var(--ink-300); }
 .field-error { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 11.5px; color: var(--red-600); }
+.form-field textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+.field-foot { display: flex; align-items: flex-start; gap: 8px; }
+.char-counter { margin-left: auto; margin-top: 6px; font-size: 11px; color: var(--ink-400); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.char-counter.is-limit { color: var(--red-600); font-weight: 600; }
 
 .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
 .spin-icon { width: 14px; height: 14px; animation: spin 0.8s linear infinite; flex-shrink: 0; }

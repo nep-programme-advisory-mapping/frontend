@@ -58,7 +58,7 @@ export function useAdminProgrammes() {
       name,
       contact_name: org.contact_name ?? '',
       email: org.email ?? '',
-      member_since: org.member_since ?? 0,
+      member_since: org.member_since ?? null,
       status: org.status ?? 'active',
       last_inactive_at: org.last_inactive_at ?? null,
       users_count: org.users_count ?? 0,

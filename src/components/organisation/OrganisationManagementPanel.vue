@@ -52,7 +52,9 @@ async function handleFormSubmit(payload: OrganisationForm) {
       showFormModal.value = false
       toast.error('Logo upload failed — you can re-upload it by editing the organisation.')
     } else {
-      toast.error('Failed to save organisation.')
+      toast.error(err?.response?.status === 422 && err?.response?.data?.message
+        ? err.response.data.message
+        : 'Failed to save organisation.')
     }
   }
 }

@@ -128,7 +128,7 @@ defineExpose({ validate, getData })
           <!-- Institution Details (Text Input) -->
           <div class="col-span-12 w-full border-t border-gray-100/80 pt-3.5 mt-1">
             <label :for="`institution-${index}`" class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">
-              Institution details <span v-if="agreement.counterpart_agency && agreement.nature && agreement.status" class="text-red-500">*</span>
+              Institution details <span class="normal-case font-normal tracking-normal text-gray-400">(optional)</span>
             </label>
             <input
               :id="`institution-${index}`"
@@ -136,19 +136,8 @@ defineExpose({ validate, getData })
               v-model="agreement.institution_name"
               @input="emitUpdate"
               placeholder="e.g. Kampong Cham Provincial Office of Education"
-              class="w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-gray-700 placeholder-gray-400 shadow-sm transition-all bg-white"
-              :class="store.showInlineErrors && agreement.counterpart_agency && agreement.nature && agreement.status && !agreement.institution_name.trim() ? 'border-red-300 bg-red-50/30 focus:ring-red-500 focus:border-red-500' : 'border-gray-200'"
+              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-gray-700 placeholder-gray-400 shadow-sm transition-all bg-white"
             />
-            <span v-if="store.showInlineErrors && agreement.counterpart_agency && agreement.nature && agreement.status && !agreement.institution_name.trim()" class="text-[11px] text-red-600 mt-1.5 flex items-center gap-1 font-semibold">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              Institution details are required.
-            </span>
           </div>
         </div>
       </div>

@@ -16,6 +16,8 @@ import OrganisationAllProgrammesReportModal from '@/components/programme/Organis
 
 import { downloadOrganisationProgrammesPdf } from '@/api/programmeReport.api'
 import { useToast } from '@/utils/toast'
+import { memberApi } from '@/api/member.api'
+import BaseModal from '@/components/common/BaseModal.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -39,6 +41,40 @@ const exportingAll = ref(false)
 function openReportModal(entry: any) {
   selectedReportEntry.value = entry
   showReportModal.value = true
+}
+
+// Delete (NEP Admin by default — permission programmes.delete). Hiding the
+// button is UI only; the backend enforces the permission on DELETE.
+const canDelete = computed(() => auth.hasPermission('programmes.delete'))
+const deleteTarget = ref<any>(null)
+const deleting = ref(false)
+
+function askDelete(entry: any) {
+  deleteTarget.value = entry
+}
+
+async function confirmDelete() {
+  if (!deleteTarget.value) return
+  deleting.value = true
+  const id = deleteTarget.value.id
+  try {
+    await memberApi.deleteProgrammeEntry(id)
+    entries.clearEntryCache(id)
+    const page = entries.currentPagination.currentPage
+    await Promise.allSettled([
+      entries.fetchAllEntries(entries.activeTab === 'all' ? page : 1),
+      entries.fetchDraftEntries(entries.activeTab === 'draft' ? page : 1),
+      entries.fetchSubmittedEntries(entries.activeTab === 'submitted' ? page : 1),
+    ])
+    // If that was the last row on a later page, step back one page.
+    if (entries.currentItems.length === 0 && page > 1) entries.goToPage(page - 1)
+    toast.success('Programme entry deleted.')
+    deleteTarget.value = null
+  } catch (err: any) {
+    toast.error(err?.response?.data?.message || 'Failed to delete programme entry.')
+  } finally {
+    deleting.value = false
+  }
 }
 
 async function handleExportAllProgrammes() {
@@ -255,6 +291,11 @@ watch(() => route.query.tab, () => {
                     @click="router.push(`/entries/${entry.id}`)">
                     Open →
                   </button>
+                  <button v-if="canDelete"
+                    class="px-2.5 py-1 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 transition-colors whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
+                    @click="askDelete(entry)">
+                    <BaseIcon name="trash" :size="13" /> Delete
+                  </button>
                 </div>
               </td>
             </tr>
@@ -309,6 +350,11 @@ watch(() => route.query.tab, () => {
                 @click="router.push(`/entries/${entry.id}`)">
                 Open →
               </button>
+              <button v-if="canDelete"
+                class="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 transition-colors whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
+                @click="askDelete(entry)">
+                <BaseIcon name="trash" :size="13" /> Delete
+              </button>
             </div>
           </div>
         </div>
@@ -345,6 +391,36 @@ watch(() => route.query.tab, () => {
     :entry="selectedReportEntry"
     @close="showReportModal = false"
   />
+
+  <BaseModal :open="!!deleteTarget" :max-width="420" @close="!deleting && (deleteTarget = null)">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+        <BaseIcon name="trash" :size="18" />
+      </div>
+      <div class="min-w-0">
+        <h3 class="text-base font-bold text-gray-900">Delete programme entry?</h3>
+        <p class="mt-1.5 text-sm text-gray-600">
+          <span class="font-semibold text-gray-800 break-words">{{ deleteTarget?.name || 'Untitled' }}</span>
+          <span v-if="(deleteTarget as any)?.organisationName" class="text-gray-500"> · {{ (deleteTarget as any).organisationName }}</span>
+        </p>
+        <p class="mt-2 text-sm text-gray-500">
+          This permanently removes the entry and its activities, locations, keywords, collaborations and government agreements. It will also disappear from The Map. This cannot be undone.
+        </p>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end gap-2">
+      <button type="button" :disabled="deleting"
+        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+        @click="deleteTarget = null">
+        Cancel
+      </button>
+      <button type="button" :disabled="deleting"
+        class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+        @click="confirmDelete">
+        {{ deleting ? 'Deleting…' : 'Delete' }}
+      </button>
+    </div>
+  </BaseModal>
 
   <OrganisationAllProgrammesReportModal
     v-if="!isAllOrgsView"

@@ -19,8 +19,11 @@ export function buildIdentityPayload(section1Data: any, shouldSubmit: boolean) {
     payload.budget_band_id = BUDGET_BANDS.indexOf(section1Data.budgetBand) + 1
   if (section1Data.directBeneficiaries !== null && String(section1Data.directBeneficiaries) !== '')
     payload.direct_beneficiaries = Number(section1Data.directBeneficiaries)
-  if (section1Data.indirectBeneficiaries !== null && String(section1Data.indirectBeneficiaries) !== '')
-    payload.indirect_beneficiaries = Number(section1Data.indirectBeneficiaries)
+  // Optional: always sent so clearing it on Edit saves an empty value (null), never 0.
+  payload.indirect_beneficiaries =
+    section1Data.indirectBeneficiaries === null || section1Data.indirectBeneficiaries === undefined || String(section1Data.indirectBeneficiaries) === ''
+      ? null
+      : Number(section1Data.indirectBeneficiaries)
   return payload
 }
 

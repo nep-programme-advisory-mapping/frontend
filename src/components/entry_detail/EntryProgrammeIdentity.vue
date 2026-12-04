@@ -52,8 +52,8 @@ defineProps<{
       <div class="col-span-2 sm:col-span-2 bg-slate-50/50 border border-slate-100 rounded-xl p-3.5 hover:border-teal-100 hover:bg-teal-50/30 transition-colors group">
         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 group-hover:text-teal-600 transition-colors">Indirect Beneficiaries</div>
         <div class="text-base sm:text-lg font-semibold text-slate-800">
-          {{ entry.indirectBeneficiaries ? '~' + entry.indirectBeneficiaries.toLocaleString() : '—' }}
-          <span v-if="entry.indirectBeneficiaries" class="text-xs font-normal text-slate-400">/ yr</span>
+          {{ entry.indirectBeneficiaries != null ? '~' + entry.indirectBeneficiaries.toLocaleString() : '—' }}
+          <span v-if="entry.indirectBeneficiaries != null" class="text-xs font-normal text-slate-400">/ yr</span>
         </div>
       </div>
     </div>

@@ -107,7 +107,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
   const section1Progress = computed(() => {
     const d = section1Data.value
     return [!!d.name, !!d.startYear, d.isOngoing || !!d.endYear, !!d.fteStaff, !!d.budgetBand,
-      !!d.directBeneficiaries, !!d.indirectBeneficiaries, !!d.method, !!d.verifiedDate]
+      !!d.directBeneficiaries, (d.indirectBeneficiaries !== null && (d.indirectBeneficiaries as any) !== ''), !!d.method, !!d.verifiedDate]
       .filter(Boolean).length
   })
 
@@ -230,7 +230,7 @@ export const useProgrammeFormStore = defineStore('programmeForm', () => {
       fteStaff: entry.fte_staff ? parseFloat(entry.fte_staff) : null,
       budgetBand: (entry.budget_band_id ? BUDGET_BANDS[entry.budget_band_id - 1] : null) || null,
       directBeneficiaries: entry.direct_beneficiaries || null,
-      indirectBeneficiaries: entry.indirect_beneficiaries || null,
+      indirectBeneficiaries: entry.indirect_beneficiaries ?? null,
       method: entry.method || '',
       verifiedDate: entry.verified_date || '',
       isUnverified: !!entry.is_unverified,

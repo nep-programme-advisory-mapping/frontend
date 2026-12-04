@@ -312,10 +312,10 @@ function getProvincesList(entry: any) {
                       <span class="text-slate-400 font-medium block text-[11px]">Staffing (FTE)</span>
                       <span class="font-semibold text-slate-900">{{ e.staffFte || e.fte_staff }} FTE</span>
                     </div>
-                    <div v-if="e.directBeneficiaries || e.indirectBeneficiaries">
+                    <div v-if="e.directBeneficiaries || e.indirectBeneficiaries != null">
                       <span class="text-slate-400 font-medium block text-[11px]">Beneficiaries</span>
                       <span class="font-semibold text-slate-900">
-                        Direct: {{ e.directBeneficiaries || 0 }} · Indirect: {{ e.indirectBeneficiaries || 0 }}
+                        Direct: {{ e.directBeneficiaries || 0 }} · Indirect: {{ e.indirectBeneficiaries ?? '—' }}
                       </span>
                     </div>
                     <div class="col-span-2 pt-1">

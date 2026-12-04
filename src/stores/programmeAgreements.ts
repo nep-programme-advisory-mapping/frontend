@@ -32,7 +32,8 @@ export const useProgrammeAgreementsStore = defineStore('programmeAgreements', ()
 
   function initFromPayload(val: GovernmentAgreement[] | undefined) {
     if (val) {
-      agreements.value = JSON.parse(JSON.stringify(val))
+      // Institution details are optional, so saved rows may have null — keep the form working with ''.
+      agreements.value = JSON.parse(JSON.stringify(val)).map((a: any) => ({ ...a, institution_name: a.institution_name ?? '' }))
     } else {
       agreements.value = []
     }
@@ -63,9 +64,9 @@ export const useProgrammeAgreementsStore = defineStore('programmeAgreements', ()
       )
       const hasInstitution = a.institution_name.trim() !== ''
 
-      // If the first three are completed, the last (institution details) is required.
+      // Counterpart, nature and status are required; institution details are optional.
       if (firstThreeCompleted) {
-        return hasInstitution
+        return true
       }
 
       // If they started filling the row, they must fill all fields.

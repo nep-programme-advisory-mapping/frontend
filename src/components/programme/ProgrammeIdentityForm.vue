@@ -456,7 +456,7 @@ function preventNegativeKey(e: KeyboardEvent) {
         <!-- Indirect Beneficiaries -->
         <div>
           <label for="indirectBeneficiaries" class="block text-sm font-medium text-gray-700 mb-1.5">
-            Indirect beneficiaries per year <span class="text-red-500">*</span>
+            Indirect beneficiaries per year <span class="text-xs font-normal text-gray-400">(optional)</span>
           </label>
           <input
             id="indirectBeneficiaries"

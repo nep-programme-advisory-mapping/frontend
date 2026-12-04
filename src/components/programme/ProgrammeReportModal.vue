@@ -217,10 +217,10 @@ function formatLocations(entry: any) {
                       {{ displayEntry.staffFte || displayEntry.fte_staff }} FTE
                     </span>
                   </div>
-                  <div v-if="displayEntry.directBeneficiaries || displayEntry.indirectBeneficiaries">
+                  <div v-if="displayEntry.directBeneficiaries || displayEntry.indirectBeneficiaries != null">
                     <span class="text-slate-400 font-medium block text-[11px]">Beneficiaries</span>
                     <span class="font-semibold text-slate-900">
-                      Direct: {{ displayEntry.directBeneficiaries || 0 }} · Indirect: {{ displayEntry.indirectBeneficiaries || 0 }}
+                      Direct: {{ displayEntry.directBeneficiaries || 0 }} · Indirect: {{ displayEntry.indirectBeneficiaries ?? '—' }}
                     </span>
                   </div>
                   <div class="col-span-2 pt-1">

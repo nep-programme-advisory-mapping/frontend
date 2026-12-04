@@ -38,8 +38,7 @@ export const useProgrammeIdentityStore = defineStore('programmeIdentity', () => 
       (d.isOngoing || (d.endYear !== null && d.endYear >= YEAR_MIN && d.endYear <= YEAR_MAX && d.endYear > d.startYear)) &&
       d.fteStaff !== null && d.fteStaff >= 0 &&
       d.budgetBand &&
-      d.directBeneficiaries !== null && d.directBeneficiaries >= 0 &&
-      d.indirectBeneficiaries !== null && d.indirectBeneficiaries >= 0
+      d.directBeneficiaries !== null && d.directBeneficiaries >= 0
     )
   })
 
@@ -153,9 +152,8 @@ export const useProgrammeIdentityStore = defineStore('programmeIdentity', () => 
       e.directBeneficiaries = 'Direct beneficiaries cannot be negative.'
     }
 
-    if (d.indirectBeneficiaries === null || d.indirectBeneficiaries === undefined || (d.indirectBeneficiaries as any) === '') {
-      e.indirectBeneficiaries = 'Indirect beneficiaries count is required.'
-    } else if (d.indirectBeneficiaries < 0) {
+    // Indirect beneficiaries is optional — only check it is not negative when filled in.
+    if (d.indirectBeneficiaries !== null && d.indirectBeneficiaries !== undefined && (d.indirectBeneficiaries as any) !== '' && d.indirectBeneficiaries < 0) {
       e.indirectBeneficiaries = 'Indirect beneficiaries cannot be negative.'
     }
 

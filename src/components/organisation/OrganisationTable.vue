@@ -91,7 +91,7 @@ function logoSrc(url: string | null): string | null {
                 </div>
                 <div class="flex flex-col gap-0.5 min-w-0">
                   <span class="text-[13.5px] font-semibold text-[var(--ink-900)] whitespace-nowrap overflow-hidden text-ellipsis">{{ org.name }}</span>
-                  <span class="text-xs text-[var(--ink-400)]">Member since {{ org.member_since }}</span>
+                  <span v-if="org.member_since" class="text-xs text-[var(--ink-400)]">Member since {{ org.member_since }}</span>
                 </div>
               </div>
             </td>
@@ -168,7 +168,7 @@ function logoSrc(url: string | null): string | null {
           </div>
           <div class="flex items-center flex-wrap gap-2 mt-2.5 pl-11">
             <span class="text-xs text-[var(--ink-600)]">{{ org.contact_name }}</span>
-            <span class="text-xs text-[var(--ink-400)]">Since {{ org.member_since }}</span>
+            <span v-if="org.member_since" class="text-xs text-[var(--ink-400)]">Since {{ org.member_since }}</span>
             <span class="text-xs text-[var(--ink-400)]">{{ org.users_count }} users</span>
             <span class="text-xs text-[var(--ink-400)]">{{ formatDate(org.created_at) }}</span>
           </div>

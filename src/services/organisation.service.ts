@@ -35,7 +35,9 @@ export const organisationService = {
       name: payload.name,
       contact_name: payload.contact_name,
       email: payload.email,
-      member_since: payload.member_since,
+      website: payload.website ?? null,
+      short_description: payload.short_description ?? null,
+      member_since: payload.member_since ?? null,
     })
   },
 

@@ -67,8 +67,10 @@ export const useOrganisationsStore = defineStore('organisations', () => {
       const payload = {
         name: data.name,
         email: data.email,
+        website: data.website || null,
+        short_description: data.short_description || null,
         contact_name: data.contact_name,
-        member_since: data.member_since,
+        member_since: data.member_since ?? null,
       }
       const res = await organisationService.createOrganisation(payload)
       let created = unwrapData(res.data)
@@ -96,8 +98,10 @@ export const useOrganisationsStore = defineStore('organisations', () => {
 
       if (data.name !== current?.name) payload.name = data.name
       if (data.email !== current?.email) payload.email = data.email
+      if ((data.website || null) !== (current?.website ?? null)) payload.website = data.website || null
+      if ((data.short_description || null) !== (current?.short_description ?? null)) payload.short_description = data.short_description || null
       if (data.contact_name !== current?.contact_name) payload.contact_name = data.contact_name
-      if (data.member_since !== current?.member_since) payload.member_since = data.member_since
+      if ((data.member_since ?? null) !== (current?.member_since ?? null)) payload.member_since = data.member_since ?? null
 
       let updated = current
       if (Object.keys(payload).length > 0) {

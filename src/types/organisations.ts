@@ -3,7 +3,9 @@ export interface Organisation {
   name: string
   contact_name: string
   email: string
-  member_since: number
+  website?: string | null
+  short_description?: string | null
+  member_since: number | null
   status: 'active' | 'inactive'
   last_inactive_at: string | null
   users_count: number
@@ -16,7 +18,9 @@ export interface OrganisationForm {
   name: string
   contact_name: string
   email: string
-  member_since: number
+  website: string
+  short_description: string
+  member_since: number | null
   logoFile?: File | null
 }
 
@@ -39,7 +43,9 @@ export interface CreateOrganisationPayload {
   name: string
   contact_name: string
   email: string
-  member_since: number
+  website?: string | null
+  short_description?: string | null
+  member_since: number | null
 }
 
 export type UpdateOrganisationPayload = Partial<CreateOrganisationPayload>
